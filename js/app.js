@@ -1,6 +1,6 @@
 /* ===== Atur di sini ===== */
 var PHRASES=["busy","mls besok aja","lagi ngoding","jangan ganggu, lagi ngonten"];
-var MUSIC_URL="";            // isi dengan link .mp3, contoh: "assets/music.mp3"
+var MUSIC_URL="https://cdn.zass.in/AVKTdxmhpc.mpeg";            // isi dengan link .mp3, contoh: "assets/music.mp3"
 var MODELS=["kimi-k2.6","grok-4.3"];   // dicoba berurutan sampai ada yang menjawab
 /* ======================== */
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s){return[].slice.call(document.querySelectorAll(s))};
