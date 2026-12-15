@@ -1,144 +1,62 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>noire holicc</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080b16">
-<title>CLARITY AI</title>
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261128workspace6">
-</head>
-<body>
-<div id="app">
-  <header>
-    <button class="circle" id="menuBtn" aria-label="Buka menu">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M4 9h14M4 15h9"/></svg>
-    </button>
-    <div class="brandwrap">
-      <button class="brand" id="modelBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
-        <img class="brand-mark" src="icons/logo-mark.svg" alt="" aria-hidden="true">
-        <span id="modelBtnLabel">CLARITY AI</span>
-        <svg class="ic chev" viewBox="0 0 24 24" style="width:16px;height:16px;stroke-width:2.4"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
-      <div class="modelmenu" id="modelMenu" role="listbox" hidden></div>
-    </div>
-    <span class="spacer"></span>
-    <button class="circle" id="helpBtn" type="button" aria-label="Bantuan halaman ini"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1.9-1.1 1.7M12 16.8v.01"/></svg></button>
-    <button class="circle" id="newTop" aria-label="Obrolan baru">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M12 20.5c-1.6 0-3.1-.4-4.4-1.2L3.5 20.5l1.3-3.6A8.3 8.3 0 0 1 3.5 12 8.5 8.5 0 1 1 12 20.5z"/></svg>
-    </button>
-  </header>
-
-  <main id="scroll">
-    <div id="empty">
-      <span class="orb"></span><span class="rings"></span>
-      <svg class="spk a" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2z"/></svg>
-      <svg class="spk b" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2z"/></svg>
-      <svg class="spk c" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2z"/></svg>
-      <div class="home-intro">
-        <div class="home-mark"><img src="icons/logo-mark.svg" alt="CLARITY AI"></div>
-        <div class="home-kicker"><span class="live-dot"></span> YOUR AI WORKSPACE</div>
-        <h1>Selamat datang di <strong>CLARITY AI</strong><span class="home-spark"> ✦</span></h1>
-        <p>Tanya, eksplorasi, dan buat sesuatu. Semua alat favoritmu ada di satu tempat.</p>
-      </div>
-      <div class="home-shortcuts" id="homeQuickTools">
-        <div class="quick-head"><span>Quick tools</span><small>PILIH FITUR</small></div>
-        <div class="quick-grid">
-          <button type="button" class="quick-tool" data-section="t"><i class="qt-icon qt-purple">▧</i><span><b>AI Image & Video</b><small>Buat dan olah visual</small></span><em>↗</em></button>
-          <button type="button" class="quick-tool" data-section="m"><i class="qt-icon qt-blue">⌘</i><span><b>Tools</b><small>Generator & utilitas</small></span><em>↗</em></button>
-          <button type="button" class="quick-tool" data-section="d"><i class="qt-icon qt-green">↓</i><span><b>Downloader</b><small>Unduh media</small></span><em>↗</em></button>
-          <button type="button" class="quick-tool" data-section="k"><i class="qt-icon qt-pink">✧</i><span><b>AI Maker</b><small>Kreasi teks & konten</small></span><em>↗</em></button>
-          <button type="button" class="quick-tool" data-section="s"><i class="qt-icon qt-cyan">⌕</i><span><b>Stalk Account</b><small>Cari info akun publik</small></span><em>↗</em></button>
-          <button type="button" class="quick-tool" data-section="a"><i class="qt-icon qt-gold">ⓘ</i><span><b>About website</b><small>Info CLARITY AI</small></span><em>↗</em></button>
-        </div>
-      </div>
-      <div class="home-footnote"><span>✦</span> Pilih alat untuk membukanya, atau langsung mulai chat di bawah.</div>
-    </div>
-    <div id="thread" aria-live="polite"></div>
-  </main>
-
-  <section id="toolView" aria-label="Alat">
-    <div class="hero" id="toolHero"></div>
-    <div class="banner" id="toolBanner" hidden></div>
-    <form id="toolForm">
-      <div id="toolFields"></div>
-      <div class="actbar"><button class="go" id="goBtn" type="submit" disabled>Proses</button></div>
-    </form>
-    <div class="status" id="toolStatus" hidden></div>
-    <div id="toolOut"></div>
-    <div class="steps" id="toolSteps"></div>
-    <p class="fine" id="toolFine"></p>
-  </section>
-
-  <section id="aboutView" aria-label="Tentang website">
-    <div class="hero" id="aboutHero"></div>
-    <div class="banner" id="aboutBanner" hidden></div>
-    <div id="aboutBody"></div>
-  </section>
-
-  <footer>
-    <div id="starters">
-      <button class="starter" data-q="Bantu aku menulis pesan yang sopan untuk menolak ajakan kerja sama.">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/></svg>Tulis atau edit
-      </button>
-      <button class="starter" data-q="Jelaskan cara kerja internet dengan bahasa sederhana.">
-        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>Jelaskan sesuatu
-      </button>
-      <button class="starter" data-q="Buatkan contoh fungsi JavaScript untuk menghitung diskon harga.">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Bantu coding
-      </button>
-    </div>
-    <form class="composer" id="form" autocomplete="off">
-      <textarea id="input" rows="1" placeholder="Tanya CLARITY AI" aria-label="Pesan"></textarea>
-      <button class="send" id="sendBtn" type="submit" aria-label="Kirim" disabled></button>
-    </form>
-    <p class="note">CLARITY AI bisa keliru. Periksa info penting.</p>
-  </footer>
-</div>
-
-<div id="scrim"></div>
-
-<aside id="drawer" aria-label="Menu">
-  <h2 class="drawer-brand"><img src="icons/logo-mark.svg" alt="" aria-hidden="true"><span>CLARITY <b>AI</b></span></h2>
-  <div class="dsearch"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="dq" type="search" placeholder="Cari alat…" aria-label="Cari alat" autocomplete="off"></div>
-  <div class="dscroll">
-    <button class="nav" id="histNav" type="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="grow">Riwayat &amp; proses</span><span class="cnt" id="histCnt">0</span></button>
-    <div id="navList"></div>
-    <div class="label">Obrolan</div>
-    <div id="list"></div>
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="assets/me.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<svg width="0" height="0" style="position:absolute"><symbol id="vb" viewBox="0 0 24 24"><path fill="#1d9bf0" d="M12 1.8l2.4 1.6 2.9-.2 1.2 2.6 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.2-1.3 2.6-2.9-.2L12 22.5l-2.4-1.6-2.9.2-1.2-2.6-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.2 1.3-2.6 2.9.2z"/><path d="M7.6 12.4l3 3 5.8-6.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="4" fill="none"/></symbol></svg>
+<main>
+<section id="home" class="view on" aria-label="Beranda">
+ <div class="card" style="position:relative">
+  <img class="banner" src="assets/banner.jpg" alt="Ilustrasi anime gadis dari belakang">
+  <button class="icon-btn" id="theme" style="position:absolute;top:28px;right:28px" aria-label="Ganti tema terang atau gelap"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.2-1.4A5.5 5.5 0 0 1 12.4 3.2 9 9 0 0 0 12 3z"/></svg></button>
+  <div class="row"><img class="pp" alt="Foto profil noire holicc" src="assets/me.jpg">
+   <div><h1>./noire holicc <svg width="20" height="20" role="img" aria-label="Terverifikasi"><use href="#vb"/></svg></h1><div class="sub type" id="typer"></div></div></div>
+  <p class="desc">Bikin web dan tools kecil yang langsung bisa dipakai, kadang ngonten di YouTube. Di sini ada Web Tools dan Clarity AI buat ngobrol.</p>
+  <div class="links">
+   <a href="https://www.youtube.com/@ininoirrre" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="4" fill="#ff2d2d"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>YouTube</a>
+   <a href="https://t.me/Senlith" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#29a9eb"/><path d="M5.5 11.8l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.3-4.8c.2-.2 0-.3-.3-.1l-6.5 4.1-2.8-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"/></svg>Telegram</a>
+   <a href="https://whatsapp.com/channel/0029Vb8QkZK4o7qPqvW1s90q" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.400A10 10 0 1 0 12 2z" fill="none" stroke="#25d366" stroke-width="2"/><path d="M8.500 7.500c-.6.600-.9 1.500-.4 2.700 1 2.400 3 4.200 5.400 5.100 1 .4 1.800.1 2.400-.6l.3-.8-2-1-.9.8c-1-.5-2-1.500-2.400-2.500l.7-.9-.9-2c-.2-.1-.9-.1-1.200.1z" fill="#25d366"/></svg>Channel WA</a>
+   <a href="https://github.com/no1reee" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .5a11.500 11.500 0 0 0-3.600 22.400c.6.100.8-.3.8-.6v-2c-3.200.7-3.900-1.400-3.900-1.400-.5-1.300-1.300-1.700-1.300-1.700-1-.7.1-.7.1-.7 1.200.1 1.800 1.200 1.800 1.200 1 1.800 2.700 1.300 3.400 1 .1-.8.4-1.300.7-1.600-2.600-.3-5.300-1.300-5.300-5.700 0-1.300.5-2.300 1.200-3.100-.1-.3-.5-1.500.1-3.100 0 0 1-.3 3.200 1.200a11 11 0 0 1 5.800 0c2.200-1.500 3.200-1.200 3.200-1.200.6 1.600.2 2.800.1 3.100.8.8 1.200 1.800 1.200 3.100 0 4.400-2.700 5.400-5.300 5.700.4.4.8 1.100.8 2.200v3.200c0 .3.2.7.8.6A11.500 11.500 0 0 0 12 .5z"/></svg>GitHub</a>
   </div>
-  <button class="newchat" id="newDrawer">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5l4 4L8 20l-5 1 1-5z" transform="translate(-1 -1)"/></svg>Obrolan baru
-  </button>
-</aside>
-
-<script src="js/core.js?v=20261128c"></script>
-<script src="js/jobs.js?v=20261128c"></script>
-<script src="js/chat.js?v=20261128c"></script>
-<script src="js/tools.js?v=20261128c"></script>
-<script src="js/toolsmenu.js?v=20261128c"></script>
-<script src="js/downloader.js?v=20261128c"></script>
-<script src="js/stalk.js?v=20261128c"></script>
-<script src="js/maker.js?v=20261128c"></script>
-<script src="js/ikyyxd.js?v=20261128c"></script>
-<script src="js/zyvor2.js?v=20261128c"></script>
-<script src="js/about.js?v=20261128c"></script>
-<script>
-  App.boot();
-  document.querySelectorAll('.quick-tool[data-section]').forEach(button => {
-    button.addEventListener('click', () => {
-      const key = button.dataset.section;
-      if (!document.body.classList.contains('drawer-open')) App.openDrawer();
-      const nav = document.getElementById('nav_' + key);
-      if (nav) nav.setAttribute('aria-expanded', 'true');
-      const target = document.getElementById('nav_' + key);
-      if (target) target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    });
-  });
-</script>
-</body>
-</html>
+ </div>
+ <div class="card">
+  <div class="sub">Dukungan</div><h2 style="margin:4px 0 8px">Donasi</h2>
+  <p style="margin:0;color:var(--mut)">Kalau tools dan kontennya kepake, kamu bisa traktir lewat Sociabuzz.</p>
+  <a class="cta" href="https://sociabuzz.com/noirjpg/tribe" target="_blank" rel="noopener">Donasi via Sociabuzz</a>
+ </div>
+ <button class="item" id="gt"><span class="t"><b>Web Tools</b></span><span aria-hidden="true">›</span></button>
+ <div class="foot">© 2026 noire holicc</div>
+</section>
+<section id="tools" class="view" aria-label="Tools">
+ <div class="card" id="tl"><div class="sub">Utilities</div><h2 style="margin:4px 0 14px">Web Tools</h2><div class="pills" id="pills"></div><div id="list"></div></div>
+ <div id="tp" hidden><button class="back" id="back">‹ Daftar Tools</button><div class="card"><div class="sub">Active tool</div><h2 id="tn" style="margin:4px 0 12px"></h2><p id="td" style="color:var(--mut);margin:0 0 16px"></p><div id="tf"></div><button class="send" id="run" style="width:100%">Proses</button><div class="res" id="res" role="status"></div></div></div>
+</section>
+<section id="chat" class="view" aria-label="Chat">
+ <div class="chead">
+  <div class="avwrap"><img class="pp" style="width:44px;height:44px" alt="Foto profil Clarity AI" src="assets/clarity.jpg"><i></i></div>
+  <div class="grow"><div class="name">Clarity AI <svg width="18" height="18" role="img" aria-label="Terverifikasi"><use href="#vb"/></svg></div><div class="status" id="st">Online • Siap ngobrol</div></div>
+  <button class="icon-btn" id="hist" aria-label="Riwayat sesi chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2.100 5l-1.400 1.400A9 9 0 1 0 13 3zm-1 5v5l4 2.400.8-1.300-3.300-2V8z"/></svg></button>
+  <button class="icon-btn" id="new" aria-label="Sesi chat baru"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+  <button class="icon-btn disc-c" aria-label="Putar atau jeda musik" aria-pressed="false"><svg width="22" height="22"><use href="#disc"/></svg></button>
+ </div>
+ <div class="chatbox">
+  <div class="hist" id="hp" hidden></div>
+  <div id="msgs" role="log" aria-live="polite"></div>
+  <div class="chips" id="chips"><button>Halo Clarity, siapa kamu?</button><button>Ngobrol santai dong</button><button>Bantu aku nulis kode</button></div>
+  <form class="compose" id="f" onsubmit="return false"><label class="sr" for="in">Pesan ke Clarity</label><input id="in" autocomplete="off" placeholder="Ketik pesan ke Clarity..."><button class="send" id="go" aria-label="Kirim"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>
+ </div>
+</section>
+</main>
+<button class="disc fl" aria-label="Putar atau jeda musik" aria-pressed="false"><svg width="26" height="26"><use href="#disc"/></svg></button>
+<nav role="tablist" aria-label="Navigasi">
+ <button role="tab" aria-selected="true" data-v="home"><svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>Home</button>
+ <button role="tab" aria-selected="false" data-v="tools"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 0 4.900 14.300l5.400 5.400 1.400-1.400-5.400-5.400A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>Tools</button>
+ <button role="tab" aria-selected="false" data-v="chat"><svg viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>Chat</button>
+</nav>
+<script src="js/app.js"></script>
+</body></html>
