@@ -1,7 +1,7 @@
 /* ===== Atur di sini ===== */
 var PHRASES=["busy","mls besok aja","lagi ngoding","jangan ganggu, lagi ngonten"];
-var MUSIC_URL="https://cdn.zass.in/AVKTdxmhpc.mpeg";            // isi dengan link .mp3, contoh: "assets/music.mp3"
-var MODELS=["kimi-k2.6","grok-4.3"];   // dicoba berurutan sampai ada yang menjawab
+var MUSIC_URL="https://cdn.zass.in/AVKTdxmhpc.mpeg";   // ganti kalau mau lagu lain
+var AI=[{id:"unlimited",n:"UnlimitedAI (ingat percakapan)",p:"/api/ai/unlimited",q:function(t,s){return{teks:t,session:s}}},{id:"gpt5",n:"GPT-5",p:"/api/ai/gpt5",q:function(t){return{teks:t}}}],aiPick="auto";
 /* ======================== */
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s){return[].slice.call(document.querySelectorAll(s))};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -30,50 +30,58 @@ au.onplay=au.onpause=function(){$$(".disc,.disc-c").forEach(function(b){b.setAtt
 $$(".disc,.disc-c").forEach(function(b){b.onclick=mus});
 
 /* ===== Web Tools ===== */
-var U={t:"area",l:"Teks"};
-var TOOLS=[
-{n:"HD Foto",d:"Perbesar dan pertajam foto langsung di perangkat, tanpa unggah.",go:"Proses HD Foto",f:[{k:"file",t:"file",l:"Pilih foto dari perangkat (JPG, PNG, WEBP)"},{k:"sc",t:"sel",l:"Skala resolusi",o:[["2","2x HD"],["3","3x HD"],["4","4x HD"]]},{k:"sh",t:"sel",l:"Ketajaman",o:[["0.2","Normal"],["0.45","Tajam (HD)"],["0.8","Sangat tajam"]],v:"0.45"}],run:hd},
-{n:"Teks ke QR",d:"Ubah teks atau link jadi kode QR.",go:"Buat QR",f:[{k:"text",t:"area",l:"Teks atau link"}],api:["z","GET","/api/tools/text2qr"],out:"img"},
-{n:"Screenshot Website",d:"Ambil tangkapan layar sebuah halaman web.",go:"Ambil screenshot",f:[{k:"url",l:"Link website",ph:"https://example.com"},{k:"theme",t:"sel",l:"Tema",o:[["light","Terang"],["dark","Gelap"]]},{k:"device",t:"sel",l:"Perangkat",o:[["desktop","Desktop"],["mobile","Mobile"]]}],api:["z","POST","/api/tools/ssweb"],extra:{format:"png",quality:"80",delay:"1000",fullPage:"true"},out:"img"},
-{n:"Chat iPhone (IQC)",d:"Buat gambar percakapan bergaya iPhone dari teks.",go:"Buat gambar",f:[{k:"text",t:"area",l:"Isi pesan"}],api:["r","GET","/api/imagecreator/iqc"],out:"img"},
-{n:"Quote Chat (QC)",d:"Buat gambar kutipan chat dari teks dan nama.",go:"Buat gambar",f:[{k:"text",t:"area",l:"Isi pesan"},{k:"name",l:"Nama pengirim"}],api:["r","GET","/api/imagecreator/qc"],out:"img"},
-{n:"Emoji Mix",d:"Gabungkan dua emoji jadi satu stiker.",go:"Gabungkan",f:[{k:"emoji1",l:"Emoji pertama",ph:"😀"},{k:"emoji2",l:"Emoji kedua",ph:"😍"}],api:["r","GET","/api/imagecreator/emojimix"],out:"img"},
-{n:"Shortlink TinyURL",d:"Perpendek link pakai TinyURL.",go:"Perpendek",f:[{k:"link",l:"Link panjang",ph:"https://..."}],api:["z","POST","/api/shortlink/tinyurl"],out:"links"},
-{n:"Shortlink Bitly",d:"Perpendek link pakai Bitly.",go:"Perpendek",f:[{k:"link",l:"Link panjang",ph:"https://..."}],api:["z","POST","/api/shortlink/bitly"],out:"links"},
-{n:"Track IP / Domain",d:"Lihat info lokasi dan jaringan dari IP atau domain.",go:"Lacak",f:[{k:"domain",l:"Domain atau IP",ph:"8.8.8.8"}],api:["z","POST","/api/tools/trackip"],out:"kv"},
-{n:"Encrypt / Decrypt",d:"Enkode atau dekode teks.",go:"Proses",f:[{k:"text",t:"area",l:"Teks"},{k:"mode",t:"sel",l:"Mode",o:[["encrypt","Encrypt"],["decrypt","Decrypt"]]},{k:"method",l:"Metode",v:"base64"}],api:["z","POST","/api/tools/encrypt"],out:"text"},
-{n:"Generator UUID",d:"Buat kode unik (UUID) sekali tekan.",go:"Buat UUID",f:[],run:function(){return Promise.resolve({text:crypto.randomUUID()})}}
-];
-var page=0,cur=null,PER=6;
-function renderList(){var pc=Math.ceil(TOOLS.length/PER);
- $("#pills").innerHTML=Array.apply(null,Array(pc)).map(function(_,i){var a=i*PER+1,b=Math.min(TOOLS.length,a+PER-1);return'<button data-p="'+i+'" aria-pressed="'+(i===page)+'">'+a+"–"+b+"</button>"}).join("");
- $("#list").innerHTML=TOOLS.slice(page*PER,page*PER+PER).map(function(x,j){var i=page*PER+j;return'<button class="item" data-i="'+i+'"><span class="n">'+(i+1)+'.</span><span class="t"><b>'+esc(x.n)+"</b><small>"+esc(x.d)+'</small></span><span aria-hidden="true">›</span></button>'}).join("")}
-$("#pills").onclick=function(e){var b=e.target.closest("button");if(b){page=+b.dataset.p;renderList()}};
-$("#list").onclick=function(e){var b=e.target.closest("button");if(b)openTool(+b.dataset.i)};
+var BASES={z:"/api/zyvor",r:"/api/rizz",i:""},HOST={z:"https://api.zyvor.my.id",r:"https://api.rizzpedia.ai.id",i:"https://api.ikyyxd.my.id"};
+var CATS=[["all","Semua"],["t","Gambar & Video"],["m","Tools"],["d","Download"],["k","Maker"],["s","Stalk"]],CN={t:"Gambar & Video",m:"Tools",d:"Download",k:"Maker",s:"Stalk"};
+var LOCAL=[
+{s:"t",id:"hd",n:"HD Foto (di perangkat)",d:"Perbesar dan pertajam foto langsung di HP, tanpa diunggah.",go:"Proses HD Foto",f:[{k:"file",t:"image",l:"Pilih foto"},{k:"sc",t:"select",l:"Skala resolusi",o:[["2","2x HD"],["3","3x HD"],["4","4x HD"]]},{k:"sh",t:"select",l:"Ketajaman",o:[["0.2","Normal"],["0.45","Tajam (HD)"],["0.8","Sangat tajam"]],v:"0.45"}],run:hd},
+{s:"m",id:"upl",n:"Gambar ke link",d:"Unggah gambar sementara dan dapat link-nya (maks 4 MB).",go:"Unggah",f:[{k:"file",t:"image",l:"Pilih gambar"}],run:function(v){if(!v.file)return Promise.reject(new Error("Pilih file dulu."));return upload(v.file).then(function(u){return{links:[{url:u,label:"Link"}]}})}},
+{s:"m",id:"uuid",n:"Generator UUID",d:"Buat kode unik (UUID) sekali tekan.",go:"Buat UUID",f:[],run:function(){return Promise.resolve({text:crypto.randomUUID()})}}];
+var TOOLS=LOCAL.concat(CATALOG),cat="all",qq="",cur=null;
+function renderCats(){$("#cats").innerHTML=CATS.map(function(c){return'<button data-c="'+c[0]+'" aria-pressed="'+(c[0]===cat)+'">'+c[1]+"</button>"}).join("")}
+function renderList(){var q=qq.toLowerCase(),r=TOOLS.map(function(x,i){return[x,i]}).filter(function(p){return(cat==="all"||p[0].s===cat)&&(!q||(p[0].n+" "+p[0].d).toLowerCase().indexOf(q)>-1)});
+ $("#cnt").textContent=r.length+" tool tersedia";
+ $("#list").innerHTML=r.length?r.map(function(p){return'<button class="tile" data-i="'+p[1]+'"><b>'+esc(p[0].n)+"</b><small>"+esc(p[0].d)+"</small><i>"+CN[p[0].s]+"</i></button>"}).join(""):'<p class="none">Tidak ada tool yang cocok.</p>'}
+$("#cats").onclick=function(e){var b=e.target.closest("button");if(b){cat=b.dataset.c;renderCats();renderList()}};
+$("#q").oninput=function(){qq=this.value;renderList()};
+$("#list").onclick=function(e){var b=e.target.closest(".tile");if(b)openTool(+b.dataset.i)};
 $("#back").onclick=function(){$("#tl").hidden=false;$("#tp").hidden=true};
-function openTool(i){cur=TOOLS[i];$("#tl").hidden=true;$("#tp").hidden=false;$("#tn").textContent=cur.n;$("#td").textContent=cur.d;$("#res").innerHTML="";$("#run").textContent=cur.go;
+function openTool(i){cur=TOOLS[i];$("#tl").hidden=true;$("#tp").hidden=false;$("#tc").textContent=CN[cur.s];$("#tn").textContent=cur.n;$("#td").textContent=cur.d;$("#res").innerHTML="";$("#run").textContent=cur.go;$("#run").disabled=false;
  $("#tf").innerHTML=cur.f.map(function(f){var id="f_"+f.k,h='<label class="fld" for="'+id+'">'+esc(f.l);
-  if(f.t==="area")h+='<textarea id="'+id+'"></textarea>';
-  else if(f.t==="sel")h+='<select id="'+id+'">'+f.o.map(function(o){return'<option value="'+o[0]+'"'+(o[0]===f.v?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select>";
-  else if(f.t==="file")h+='<input id="'+id+'" type="file" accept="image/jpeg,image/png,image/webp">';
-  else h+='<input id="'+id+'" value="'+esc(f.v||"")+'" placeholder="'+esc(f.ph||"")+'" autocomplete="off">';
-  return h+"</label>"}).join("")}
-function vals(){var v={};cur.f.forEach(function(f){var el=$("#f_"+f.k);v[f.k]=f.t==="file"?el.files[0]:el.value.trim()});return v}
-function findUrl(x){if(typeof x==="string")return/^https?:\/\/\S+$/.test(x)?x:null;if(x&&typeof x==="object")for(var k in x){var r=findUrl(x[k]);if(r)return r}return null}
-function allUrls(x,a){a=a||[];if(typeof x==="string"){if(/^https?:\/\/\S+$/.test(x))a.push(x)}else if(x&&typeof x==="object")for(var k in x)allUrls(x[k],a);return a}
-function flat(x,p,a){a=a||[];if(x&&typeof x==="object")for(var k in x)flat(x[k],p?p+"."+k:k,a);else if(x!==null&&x!=="")a.push([p,String(x)]);return a}
-function remote(v){var a=cur.api,px=a[0]==="r"?"/api/rizz":"/api/zyvor",o={method:a[1]},u=a[2],all=Object.assign({},v,cur.extra||{});
- if(a[1]==="GET")u+="?"+new URLSearchParams(all);else{o.headers={"Content-Type":"application/json"};o.body=JSON.stringify(all)}
- return fetch(px+"?path="+encodeURIComponent(u),o).then(function(r){
-  if(!r.ok)throw new Error(r.status>=500?"Server sedang bermasalah ("+r.status+"). Coba lagi sebentar.":"Permintaan ditolak server ("+r.status+").");
-  var ct=r.headers.get("content-type")||"";
-  if(/^image\//.test(ct))return r.blob().then(function(b){return{img:URL.createObjectURL(b)}});
+  if(f.t==="textarea")h+='<textarea id="'+id+'" placeholder="'+esc(f.ph||"")+'"></textarea>';
+  else if(f.t==="select")h+='<select id="'+id+'">'+f.o.map(function(o){return'<option value="'+esc(o[0])+'"'+(o[0]===f.v?" selected":"")+">"+esc(o[1])+"</option>"}).join("")+"</select>";
+  else if(f.t==="image"||f.t==="video"||f.t==="file")h+='<input id="'+id+'" type="file" accept="'+(f.t==="image"?"image/*":f.t==="video"?"video/*":"*/*")+'">'+(cur.run?"":"<small>File diunggah sementara ke catbox.moe atau uguu.se supaya bisa diproses (maks 4 MB).</small>");
+  else h+='<input id="'+id+'" type="'+(f.t==="number"?"number":"text")+'" value="'+esc(f.v||"")+'" placeholder="'+esc(f.ph||"")+'" autocomplete="off">';
+  return h+"</label>"}).join("");$("#tp").scrollIntoView({block:"start"})}
+function isFile(f){return f.t==="image"||f.t==="video"||f.t==="file"}
+function vals(){var v={};cur.f.forEach(function(f){var el=$("#f_"+f.k);v[f.k]=isFile(f)?el.files[0]:el.value.trim()});return v}
+function upload(f){if(f.size>4*1024*1024)return Promise.reject(new Error("File terlalu besar, maksimal 4 MB."));
+ return fetch("/api/upload?name="+encodeURIComponent(f.name||"file")+"&type="+encodeURIComponent(f.type||""),{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f}).then(function(r){
+  if(r.status===404)throw new Error("api/upload.js belum terpasang di hosting.");return r.json().catch(function(){return{}})}).then(function(j){if(!j.url)throw new Error(j.message||"Upload gagal. Coba lagi.");return j.url})}
+function findUrl(d,n){n=n||0;if(n>6)return"";if(typeof d==="string")return/^https?:\/\/\S+$/.test(d.trim())?d.trim():"";if(!d||typeof d!=="object")return"";
+ var ks=["download_url","downloadUrl","no_watermark","nowm","hd","url","result","data","output","image","video","audio","file","link","short","apk","download","stream"],i,r;
+ for(i=0;i<ks.length;i++)if(ks[i] in d){r=findUrl(d[ks[i]],n+1);if(r)return r}for(i in d){r=findUrl(d[i],n+1);if(r)return r}return""}
+function textOf(d,n){n=n||0;if(n>6)return"";if(typeof d==="string")return d.trim();if(Array.isArray(d))return d.map(function(x){return textOf(x,n+1)}).filter(Boolean).join("\n\n");
+ if(d&&typeof d==="object")for(var k of["result","prompt","text","data","output","description","message","uuid"])if(k in d){var r=textOf(d[k],n+1);if(r)return r}return""}
+function links(d,ex){var seen={},out=[];(function w(x,k){if(x==null)return;if(typeof x==="string"){var m=x.trim();if(/^https?:\/\/\S+$/.test(m)&&m!==ex&&!seen[m]){seen[m]=1;out.push({url:m,label:(k||"link").replace(/[_-]/g," ")})}return}
+ if(Array.isArray(x))x.forEach(function(y){w(y,k)});else if(typeof x==="object")for(var i in x)w(x[i],i)})(d,"");return out}
+function flat(d){var rows=[];(function w(x,p,top){if(x==null||typeof x!=="object")return;for(var k in x){if(top&&/^(status|code|creator)$/.test(k))continue;var v=x[k],l=(p?p+" › ":"")+k.replace(/[_-]/g," ");
+ if(v&&typeof v==="object"&&!Array.isArray(v))w(v,l,false);else if(Array.isArray(v))rows.push([l,v.map(function(a){return typeof a==="object"?"":String(a)}).filter(Boolean).join(", ")||"-"]);else rows.push([l,typeof v==="boolean"?(v?"Ya":"Tidak"):String(v===null?"-":v)])}})(d,"",true);return rows}
+function remote(v,pv){var it=cur,px=it.px!==undefined?it.px:BASES[it.b],all=Object.assign({},v,it.x||{}),ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},it.to||90000),init={method:it.m,signal:ctl.signal},u=it.p,url;
+ if(it.mp){var fd=new FormData();for(var k in all)fd.append(k,all[k]);init.body=fd}
+ else if(it.m==="GET"){var qs=new URLSearchParams();for(var k2 in all)if(all[k2]!==undefined&&all[k2]!=="")qs.set(k2,all[k2]);u+="?"+qs}
+ else{init.headers={"Content-Type":"application/json"};init.body=JSON.stringify(all)}
+ url=px?px+"?path="+encodeURIComponent(u):HOST[it.b]+u;
+ return fetch(url,init).catch(function(e){throw new Error(e.name==="AbortError"?"Terlalu lama menunggu server. Coba lagi.":"Tidak bisa terhubung. Cek koneksi, atau proxy di folder api/ belum terpasang.")}).then(function(r){clearTimeout(tm);
+  if(!r.ok)throw new Error(r.status>=500?"Server sedang bermasalah ("+r.status+"). Coba lagi sebentar.":r.status===404?"Endpoint tidak ketemu (404). Cek folder api/ ikut ter-deploy.":"Permintaan ditolak server ("+r.status+").");
+  var ct=r.headers.get("content-type")||"",m=ct.match(/^(image|video|audio)\//);
+  if(m||ct.indexOf("pdf")>-1)return r.blob().then(function(b){return{media:URL.createObjectURL(b),mt:m?m[1]:"file",pv:pv}});
   return r.text().then(function(s){var d;try{d=JSON.parse(s)}catch(e){d=null}
    if(d&&d.status===false)throw new Error(d.message||d.error||"Server mengembalikan status gagal.");
-   if(cur.out==="img"){var im=findUrl(d||s.trim());if(!im)throw new Error("Server tidak mengirim gambar hasil.");return{img:im}}
-   if(cur.out==="links"){var l=allUrls(d);if(!l.length)throw new Error("Server tidak mengirim link.");return{links:l}}
-   if(cur.out==="kv"){var r2=flat(d||{});if(!r2.length)throw new Error("Server tidak mengirim data.");return{rows:r2}}
-   var tx=d&&(d.result||d.data);return{text:typeof tx==="string"?tx:d?JSON.stringify(d,null,2):s}})})}
+   var k=it.k;
+   if(/compare|single/.test(k)){var mu=findUrl(d||s.trim());if(!mu)throw new Error("Server tidak mengirim hasil.");return{media:mu,mt:/video/.test(k)?"video":"image",pv:pv}}
+   if(k==="text"){var tx=textOf(d)||(d?JSON.stringify(d,null,2):s.trim());if(!tx)throw new Error("Server membalas tanpa isi.");return{text:tx}}
+   if(k==="kv"){var rw=flat(d||{});if(!rw.length)throw new Error("Server tidak mengirim data.");return{rows:rw}}
+   var l=links(d,v.url||v.link||"");if(!l.length)throw new Error("Server tidak mengirim link.");return{links:l}})})}
 function hd(v){return new Promise(function(ok,no){if(!v.file)return no(new Error("Pilih foto dulu."));
  var i=new Image();i.onerror=function(){no(new Error("File tidak bisa dibaca. Pakai JPG, PNG, atau WEBP."))};
  i.onload=function(){var s=+v.sc,a=+v.sh,w=i.width*s,h=i.height*s;if(Math.max(w,h)>6000)return no(new Error("Hasil terlalu besar untuk perangkat. Pilih skala lebih kecil."));
@@ -82,14 +90,18 @@ function hd(v){return new Promise(function(ok,no){if(!v.file)return no(new Error
    for(y=1;y<h-1;y++)for(z=1;z<w-1;z++){q=(y*w+z)*4;for(n=0;n<3;n++)o[q+n]=k*p[q+n]-a*(p[q-4+n]+p[q+4+n]+p[q-w*4+n]+p[q+w*4+n])}
    d.data.set(o);x.putImageData(d,0,0);c.toBlob(function(b){ok({img:URL.createObjectURL(b),note:w+" x "+h+" px",dl:"hd-foto.png"})},"image/png")}catch(e){no(new Error("Gagal memproses. Coba skala lebih kecil."))}},30)};
  i.src=URL.createObjectURL(v.file)})}
-$("#run").onclick=function(){var b=$("#run"),r=$("#res");if(!cur)return;b.disabled=true;r.textContent="Memproses...";
- (cur.run?cur.run(vals()):remote(vals())).then(function(o){var h="";
-  if(o.img)h='<img src="'+esc(o.img)+'" alt="Hasil"><a class="cta" href="'+esc(o.img)+'" '+(o.dl?'download="'+o.dl+'"':'target="_blank" rel="noopener"')+">"+(o.dl?"Simpan hasil":"Buka hasil")+"</a>"+(o.note?'<p class="sub">'+o.note+"</p>":"");
-  else if(o.links)h=o.links.map(function(u){return'<p><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+"</a></p>"}).join("");
-  else if(o.rows)h='<dl class="kv">'+o.rows.map(function(r){return"<dt>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd>"}).join("")+"</dl>";
+$("#run").onclick=function(){var b=$("#run"),r=$("#res");if(!cur)return;b.disabled=true;r.textContent="Memproses...";var v=vals(),pv={};
+ var p;if(cur.run)p=cur.run(v);else{var ups=cur.f.filter(isFile);for(var i=0;i<ups.length;i++)if(!v[ups[i].k]){b.disabled=false;r.textContent="Pilih file untuk: "+ups[i].l;return}
+  p=Promise.all(ups.map(function(f){pv[f.k]=URL.createObjectURL(v[f.k]);r.textContent="Mengunggah file...";return upload(v[f.k]).then(function(u){v[f.k]=u})})).then(function(){r.textContent="Memproses...";return remote(v,pv[ups[0]&&ups[0].k])})}
+ p.then(function(o){var h="";
+  if(o.img)o.media=o.img,o.mt="image";
+  if(o.media){var tag=o.mt==="video"?'<video controls playsinline src="'+esc(o.media)+'"></video>':o.mt==="audio"?'<audio controls src="'+esc(o.media)+'"></audio>':o.mt==="image"?'<img src="'+esc(o.media)+'" alt="Hasil" referrerpolicy="no-referrer">':"";
+   h=(o.pv&&o.mt==="image"?'<div class="pair"><div><p class="lab">Sebelum</p><img src="'+esc(o.pv)+'" alt="Sebelum"></div><div><p class="lab">Hasil</p>'+tag+"</div></div>":tag)+'<a class="cta" href="'+esc(o.media)+'" '+(o.dl?'download="'+o.dl+'"':'target="_blank" rel="noopener"')+">"+(o.dl||o.media.indexOf("blob:")===0?"Simpan / buka hasil":"Buka hasil")+"</a>"+(o.note?'<p class="sub">'+o.note+"</p>":"")}
+  else if(o.links)h=o.links.map(function(l){return'<a class="lk" href="'+esc(l.url)+'" target="_blank" rel="noopener"><span>'+esc(l.label)+"</span>"+esc(l.url.length>90?l.url.slice(0,90)+"...":l.url)+"</a>"}).join("");
+  else if(o.rows)h='<dl class="kv">'+o.rows.map(function(x){return"<dt>"+esc(x[0])+"</dt><dd>"+esc(x[1])+"</dd>"}).join("")+"</dl>";
   else h="<pre>"+esc(o.text)+"</pre>";
   r.innerHTML=h}).catch(function(e){r.textContent=e.message||"Gagal. Coba lagi."}).then(function(){b.disabled=false})};
-renderList();
+renderCats();renderList();
 
 /* ===== Chat + sesi ===== */
 var msgs=$("#msgs"),inp=$("#in"),gb=$("#go"),busy=false,S=store("noire.sessions")||[],sid=null;
@@ -102,14 +114,14 @@ function fresh(){sid=String(Date.now());empty()}
 function load(id){var s=S.filter(function(x){return x.id===id})[0];if(!s)return;sid=id;msgs.innerHTML="";$("#chips").style.display="none";s.m.forEach(function(m){add(m.r,m.x)});$("#hp").hidden=true}
 $("#new").onclick=function(){if(!busy){fresh();$("#hp").hidden=true}};
 $("#hist").onclick=function(){var p=$("#hp");if(!p.hidden){p.hidden=true;return}
- p.innerHTML='<div class="sub" style="margin:4px 0 10px">Sesi chat</div>'+(S.length?S.map(function(s){return'<button class="item" data-id="'+s.id+'"><span class="t"><b>'+esc(s.title)+"</b><small>"+new Date(+s.id).toLocaleString("id-ID")+'</small></span><span aria-hidden="true">›</span></button>'}).join(""):'<p style="color:var(--mut)">Belum ada sesi. Kirim pesan pertama dulu.</p>');p.hidden=false};
+ p.innerHTML='<label class="sub" for="ms">Model AI</label><select id="ms" class="modelsel"><option value="auto">Otomatis</option>'+AI.map(function(m){return'<option value="'+m.id+'"'+(aiPick===m.id?" selected":"")+">"+m.n+"</option>"}).join("")+'</select><div class="sub" style="margin:4px 0 10px">Sesi chat</div>'+(S.length?S.map(function(s){return'<button class="item" data-id="'+s.id+'"><span class="t"><b>'+esc(s.title)+"</b><small>"+new Date(+s.id).toLocaleString("id-ID")+'</small></span><span aria-hidden="true">›</span></button>'}).join(""):'<p style="color:var(--mut)">Belum ada sesi. Kirim pesan pertama dulu.</p>');p.hidden=false};
+$("#hp").onchange=function(e){if(e.target.id==="ms")aiPick=e.target.value};
 $("#hp").onclick=function(e){var b=e.target.closest("button");if(b&&!busy)load(b.dataset.id)};
 function typeOut(el,x,done){var i=0;(function n(){i=Math.min(x.length,i+2);el.textContent=x.slice(0,i);scr();if(i<x.length)setTimeout(n,18);else done()})()}
-function ask(q){var i=0,last="";
- function tryM(){var m=MODELS[i++];if(!m)return Promise.reject(new Error(last||"Server AI tidak membalas."));
-  var path="/api/ai/freetochat?"+new URLSearchParams({teks:q,model:m,session:sid});
-  return fetch("/api/zyvor?path="+encodeURIComponent(path)).then(function(r){if(!r.ok){last="Server menolak permintaan ("+r.status+").";throw 0}return r.json()})
-   .then(function(j){if(!j||!j.status||!j.result){last=(j&&(j.message||j.error))||"Jawaban kosong dari server.";throw 0}return j.result})
+function ask(q){var list=aiPick==="auto"?AI:AI.filter(function(m){return m.id===aiPick}),i=0,last="";
+ function tryM(){var m=list[i++];if(!m)return Promise.reject(new Error(last||"Server AI tidak membalas."));
+  return fetch("/api/zyvor?path="+encodeURIComponent(m.p+"?"+new URLSearchParams(m.q(q,sid)))).then(function(r){if(!r.ok){last="Server menolak permintaan ("+r.status+").";throw 0}return r.json()})
+   .then(function(j){var x=j&&(j.result||(j.data&&j.data.result));if(!j||!j.status||!x){last=(j&&(j.message||j.error))||"Jawaban kosong dari server.";throw 0}return x})
    .catch(function(){return tryM()})}
  return tryM()}
 function send(q,retry){q=(q||inp.value).trim();if(!q||busy)return;busy=true;gb.disabled=true;if(!retry)inp.value="";$("#chips").style.display="none";$("#hp").hidden=true;
