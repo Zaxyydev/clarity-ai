@@ -87,3 +87,11 @@ body.inchat .disc.fl{display:none}
 .hist{position:absolute;inset:0;background:var(--card);z-index:3;overflow-y:auto;padding:12px}.hist[hidden]{display:none}
 .chatbox{position:relative}
 @media (prefers-reduced-motion:reduce){.disc svg{animation:none!important}}
+
+.chead{gap:10px}.chead .icon-btn{width:40px;height:40px;border-radius:12px}.chead{gap:8px}
+.chead .name{font-size:16px;white-space:nowrap}.status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chead .pp{width:44px;height:44px}
+.m{font-size:15.5px;line-height:1.5}
+.m.err{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.retry{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.compose{align-items:center}
