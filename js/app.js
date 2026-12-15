@@ -1,7 +1,7 @@
 /* ===== Atur di sini ===== */
 var PHRASES=["busy","mls besok aja","lagi ngoding","jangan ganggu, lagi ngonten"];
-var MUSIC_URL="https://cdn.zass.in/AVKTdxmhpc.mpeg";            // isi dengan link .mp3, contoh: "assets/music.mp3"
-var MODEL="kimi-k2.6";
+var MUSIC_URL="";            // isi dengan link .mp3, contoh: "assets/music.mp3"
+var MODELS=["kimi-k2.6","grok-4.3"];   // dicoba berurutan sampai ada yang menjawab
 /* ======================== */
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s){return[].slice.call(document.querySelectorAll(s))};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -105,14 +105,21 @@ $("#hist").onclick=function(){var p=$("#hp");if(!p.hidden){p.hidden=true;return}
  p.innerHTML='<div class="sub" style="margin:4px 0 10px">Sesi chat</div>'+(S.length?S.map(function(s){return'<button class="item" data-id="'+s.id+'"><span class="t"><b>'+esc(s.title)+"</b><small>"+new Date(+s.id).toLocaleString("id-ID")+'</small></span><span aria-hidden="true">›</span></button>'}).join(""):'<p style="color:var(--mut)">Belum ada sesi. Kirim pesan pertama dulu.</p>');p.hidden=false};
 $("#hp").onclick=function(e){var b=e.target.closest("button");if(b&&!busy)load(b.dataset.id)};
 function typeOut(el,x,done){var i=0;(function n(){i=Math.min(x.length,i+2);el.textContent=x.slice(0,i);scr();if(i<x.length)setTimeout(n,18);else done()})()}
-function ask(q){var path="/api/ai/freetochat?"+new URLSearchParams({teks:q,model:MODEL,session:sid});
- function parse(r){if(!r.ok)throw 0;return r.json()}
- return fetch("/api/zyvor?path="+encodeURIComponent(path)).then(parse).catch(function(){return fetch("https://api.zyvor.my.id"+path).then(parse)})}
-function send(q){q=(q||inp.value).trim();if(!q||busy)return;busy=true;gb.disabled=true;inp.value="";$("#chips").style.display="none";$("#hp").hidden=true;
- var s=cs();if(!s){s={id:sid,title:q.slice(0,40),m:[]};S.unshift(s)}s.m.push({r:"me",x:q});
- add("me",q);var b=add("ai");b.innerHTML='<span class="dots" role="status" aria-label="Clarity sedang mengetik"><b></b><b></b><b></b></span>';$("#st").textContent="Sedang mengetik...";
- ask(q).then(function(j){if(!j.status||!j.result)throw 0;b.textContent="";s.m.push({r:"ai",x:j.result});save();typeOut(b,j.result,fin)}).catch(function(){b.classList.add("err");b.textContent="Gagal terhubung ke AI. Cek koneksi lalu kirim ulang pesannya.";fin()});
- function fin(){busy=false;gb.disabled=false;$("#st").textContent="Online • Siap ngobrol";inp.focus({preventScroll:true})}}
+function ask(q){var i=0,last="";
+ function tryM(){var m=MODELS[i++];if(!m)return Promise.reject(new Error(last||"Server AI tidak membalas."));
+  var path="/api/ai/freetochat?"+new URLSearchParams({teks:q,model:m,session:sid});
+  return fetch("/api/zyvor?path="+encodeURIComponent(path)).then(function(r){if(!r.ok){last="Server menolak permintaan ("+r.status+").";throw 0}return r.json()})
+   .then(function(j){if(!j||!j.status||!j.result){last=(j&&(j.message||j.error))||"Jawaban kosong dari server.";throw 0}return j.result})
+   .catch(function(){return tryM()})}
+ return tryM()}
+function send(q,retry){q=(q||inp.value).trim();if(!q||busy)return;busy=true;gb.disabled=true;if(!retry)inp.value="";$("#chips").style.display="none";$("#hp").hidden=true;
+ var s=cs();if(!s){s={id:sid,title:q.slice(0,40),m:[]};S.unshift(s)}
+ if(!retry){s.m.push({r:"me",x:q});add("me",q)}
+ var b=add("ai");b.innerHTML='<span class="dots" role="status" aria-label="Clarity sedang mengetik"><b></b><b></b><b></b></span>';$("#st").textContent="Sedang mengetik...";
+ ask(q).then(function(r){b.textContent="";s.m.push({r:"ai",x:r});save();typeOut(b,r,fin)})
+ .catch(function(e){b.classList.add("err");b.textContent=(e&&e.message||"Gagal terhubung ke AI.")+" Cek koneksi, lalu coba lagi.";
+  var rb=document.createElement("button");rb.className="retry";rb.textContent="Coba lagi";rb.onclick=function(){b.remove();send(q,true)};b.appendChild(rb);fin()});
+ function fin(){busy=false;gb.disabled=false;$("#st").textContent="Online \u2022 Siap ngobrol";inp.focus({preventScroll:true})}}
 gb.onclick=function(){send()};inp.onkeydown=function(e){if(e.key==="Enter")send()};
 $("#chips").onclick=function(e){if(e.target.tagName==="BUTTON")send(e.target.textContent)};
 fresh();
