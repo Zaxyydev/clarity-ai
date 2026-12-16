@@ -162,3 +162,4 @@ body.inchat .sbw{display:none!important}
 .res .kv{display:block;margin:0}.res .kv .r{padding:10px 0;border-bottom:1px solid var(--line)}.res .kv .r:last-child{border-bottom:0}
 .res .kv dt{font:400 12px var(--mono);color:var(--mut);margin:0 0 3px;overflow-wrap:anywhere}.res .kv dd{margin:0;overflow-wrap:anywhere;word-break:break-word}.res .kv a{color:var(--tx)}
 .compose input:focus-visible{outline:none;border-color:var(--blue)}
+.res a.cta{color:var(--accfg)}
