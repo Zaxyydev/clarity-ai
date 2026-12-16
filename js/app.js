@@ -165,12 +165,13 @@ gb.onclick=function(){send()};inp.onkeydown=function(e){if(e.key==="Enter")send(
 $("#chips").onclick=function(e){if(e.target.tagName==="BUTTON")send(e.target.textContent)};
 fresh();
 
-/* Sociabuzz: widget dimuat, tombol melayangnya disembunyikan, dan semua tombol "Traktir" membuka popup-nya (tanpa pindah halaman) */
-var sbT=null;
-function sbFind(){if(sbT&&document.contains(sbT))return sbT;var a=document.querySelectorAll("body *");for(var i=0;i<a.length;i++){var el=a[i];if(el.children.length===0&&/^\s*Beri Dukungan\s*$/i.test(el.textContent)){sbT=el;return el}}return null}
-function sbHide(){var t=sbFind();if(!t||t.dataset.h)return;t.dataset.h="1";var p=t;while(p&&p!==document.body){var bg=getComputedStyle(p).backgroundColor;if(bg&&bg!=="rgba(0, 0, 0, 0)"&&bg!=="transparent")break;p=p.parentElement}
- if(!p||p===document.body)p=t;p.style.setProperty("opacity","0","important");p.style.setProperty("pointer-events","none","important")}
-(function(){var s=document.createElement("script");s.src="https://storage.sociabuzz.com/storage/js/main/buttononwebsite/index.min.js";s.async=true;
- s.onload=function(){try{sbBoW.draw("noirjpg","QmVyaSBEdWt1bmdhbg","position-bottom-right","#000000","#FFFFFF")}catch(e){return}var n=0,iv=setInterval(function(){sbHide();if(sbT||++n>30)clearInterval(iv)},300)};
- document.body.appendChild(s)})();
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="sociabuzz.com/noirjpg"]');if(!a)return;var t=sbFind();if(t){e.preventDefault();sbHide();t.click()}});
+/* Donasi: tombol "Traktir" membuka form Sociabuzz di popup dalam halaman (tanpa pindah halaman) */
+var TRIBE="https://sociabuzz.com/noirjpg/tribe";
+function closeTribe(){var m=$(".mdl");if(m){m.hidden=true;document.body.style.overflow=""}}
+function openTribe(){var m=$(".mdl");
+ if(!m){m=document.createElement("div");m.className="mdl";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","Donasi lewat Sociabuzz");
+  m.innerHTML='<div class="box"><header><b>Traktir noire</b><a href="'+TRIBE+'" target="_blank" rel="noopener">Buka di tab baru</a><button class="icon-btn" aria-label="Tutup">\u2715</button></header><iframe title="Form donasi Sociabuzz"></iframe></div>';
+  document.body.appendChild(m);m.onclick=function(e){if(e.target===m||e.target.closest("button"))closeTribe()}}
+ var f=m.querySelector("iframe");if(!f.getAttribute("src"))f.setAttribute("src",TRIBE);m.hidden=false;document.body.style.overflow="hidden";m.querySelector("button").focus()}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeTribe()});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="sociabuzz.com/noirjpg"]');if(!a||a.closest(".mdl"))return;e.preventDefault();openTribe()});
