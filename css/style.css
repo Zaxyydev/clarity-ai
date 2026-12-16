@@ -151,3 +151,10 @@ body.inchat .sbw{display:none!important}
 }
 
 .urlin{margin-top:12px;min-height:44px;font-size:15px}
+
+.mdl{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}.mdl[hidden]{display:none}
+.mdl .box{background:var(--card);width:100%;max-width:560px;height:92%;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.mdl header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.mdl header b{flex:1;font-weight:600}
+.mdl header a{min-height:44px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:12px;color:var(--tx);text-decoration:underline;font-size:14px}
+.mdl iframe{flex:1;border:0;width:100%;background:#fff}
+@media (min-width:900px){.mdl{align-items:center}.mdl .box{height:86%;border-radius:22px}}
