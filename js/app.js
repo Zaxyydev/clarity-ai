@@ -1,7 +1,7 @@
 /* ===== Atur di sini ===== */
 var PHRASES=["busy","mls besok aja","lagi ngoding","jangan ganggu, lagi ngonten"];
 var MUSIC_URL="https://cdn.zass.in/AVKTdxmhpc.mpeg";   // ganti kalau mau lagu lain
-var AI=[{id:"unlimited",n:"UnlimitedAI (ingat percakapan)",p:"/api/ai/unlimited",q:function(t,s){return{teks:t,session:s}}},{id:"gpt5",n:"GPT-5",p:"/api/ai/gpt5",q:function(t){return{teks:t}}}],aiPick="auto";
+var AI=[{id:"unlimited",mem:true,n:"UnlimitedAI (ingat percakapan)",p:"/api/ai/unlimited",q:function(t,s){return{teks:t,session:s}}},{id:"gpt5",n:"GPT-5",p:"/api/ai/gpt5",q:function(t){return{teks:t}}}],aiPick="auto";
 /* ======================== */
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s){return[].slice.call(document.querySelectorAll(s))};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -36,6 +36,7 @@ var LOCAL=[
 {s:"t",id:"hd",n:"HD Foto (di perangkat)",d:"Perbesar dan pertajam foto langsung di HP, tanpa diunggah.",go:"Proses HD Foto",f:[{k:"file",t:"image",l:"Pilih foto"},{k:"sc",t:"select",l:"Skala resolusi",o:[["2","2x HD"],["3","3x HD"],["4","4x HD"]]},{k:"sh",t:"select",l:"Ketajaman",o:[["0.2","Normal"],["0.45","Tajam (HD)"],["0.8","Sangat tajam"]],v:"0.45"}],run:hd},
 {s:"m",id:"upl",n:"Gambar ke link",d:"Unggah gambar sementara dan dapat link-nya (maks 4 MB).",go:"Unggah",f:[{k:"file",t:"image",l:"Pilih gambar"}],run:function(v){if(!v.file)return Promise.reject(new Error("Pilih file dulu."));return upload(v.file).then(function(u){return{links:[{url:u,label:"Link"}]}})}},
 {s:"m",id:"uuid",n:"Generator UUID",d:"Buat kode unik (UUID) sekali tekan.",go:"Buat UUID",f:[],run:function(){return Promise.resolve({text:crypto.randomUUID()})}}];
+var THX='<p class="thx">Hasilnya kepake? <a href="https://sociabuzz.com/noirjpg/tribe" target="_blank" rel="noopener">Traktir noire lewat Sociabuzz</a></p>';
 var TOOLS=LOCAL.concat(CATALOG),cat="all",qq="",cur=null;
 function renderCats(){$("#cats").innerHTML=CATS.map(function(c){return'<button data-c="'+c[0]+'" aria-pressed="'+(c[0]===cat)+'">'+c[1]+"</button>"}).join("")}
 function renderList(){var q=qq.toLowerCase(),r=TOOLS.map(function(x,i){return[x,i]}).filter(function(p){return(cat==="all"||p[0].s===cat)&&(!q||(p[0].n+" "+p[0].d).toLowerCase().indexOf(q)>-1)});
@@ -46,17 +47,25 @@ $("#q").oninput=function(){qq=this.value;renderList()};
 $("#list").onclick=function(e){var b=e.target.closest(".tile");if(b)openTool(+b.dataset.i)};
 $("#back").onclick=function(){$("#tl").hidden=false;$("#tp").hidden=true};
 function openTool(i){cur=TOOLS[i];$("#tl").hidden=true;$("#tp").hidden=false;$("#tc").textContent=CN[cur.s];$("#tn").textContent=cur.n;$("#td").textContent=cur.d;$("#res").innerHTML="";$("#run").textContent=cur.go;$("#run").disabled=false;
- $("#tf").innerHTML=cur.f.map(function(f){var id="f_"+f.k,h='<label class="fld" for="'+id+'">'+esc(f.l);
+ $("#tf").innerHTML=cur.f.map(function(f){if(isFile(f))return fileField(f);var id="f_"+f.k,h='<label class="fld" for="'+id+'">'+esc(f.l);
   if(f.t==="textarea")h+='<textarea id="'+id+'" placeholder="'+esc(f.ph||"")+'"></textarea>';
   else if(f.t==="select")h+='<select id="'+id+'">'+f.o.map(function(o){return'<option value="'+esc(o[0])+'"'+(o[0]===f.v?" selected":"")+">"+esc(o[1])+"</option>"}).join("")+"</select>";
-  else if(f.t==="image"||f.t==="video"||f.t==="file")h+='<input id="'+id+'" type="file" accept="'+(f.t==="image"?"image/*":f.t==="video"?"video/*":"*/*")+'">'+(cur.run?"":"<small>File diunggah sementara ke catbox.moe atau uguu.se supaya bisa diproses (maks 4 MB).</small>");
+  else if(false)h+='<input id="'+id+'" type="file" accept="'+(f.t==="image"?"image/*":f.t==="video"?"video/*":"*/*")+'">'+(cur.run?"":"<small>File diunggah sementara ke catbox.moe atau uguu.se supaya bisa diproses (maks 4 MB).</small>");
   else h+='<input id="'+id+'" type="'+(f.t==="number"?"number":"text")+'" value="'+esc(f.v||"")+'" placeholder="'+esc(f.ph||"")+'" autocomplete="off">';
-  return h+"</label>"}).join("");$("#tp").scrollIntoView({block:"start"})}
+  return h+"</label>"}).join("");bindFiles();$("#tp").scrollIntoView({block:"start"})}
+function fileField(f){var id="f_"+f.k,ac=f.t==="image"?"image/*":f.t==="video"?"video/*":"*/*",kind=f.t==="image"?"gambar":f.t==="video"?"video":"file";
+ return'<div class="fld"><span>'+esc(f.l)+'</span><label class="drop" for="'+id+'" id="dz_'+f.k+'"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.500 9.500L12 5l4.500 4.500M5 19h14"/></svg><b>Ketuk untuk pilih '+kind+'</b>'+(cur.run?"":"<small>Dikirim sementara ke server upload supaya bisa diproses</small>")+'</label><input class="sr" id="'+id+'" type="file" accept="'+ac+'"><div class="pvw" id="pv_'+f.k+'"></div></div>'}
+function bindFiles(){cur.f.filter(isFile).forEach(function(f){var el=$("#f_"+f.k);el.onchange=function(){var x=el.files[0],dz=$("#dz_"+f.k),pv=$("#pv_"+f.k);if(!x){pv.innerHTML="";dz.classList.remove("has");return}
+ dz.classList.add("has");var u=URL.createObjectURL(x);pv.innerHTML=(x.type.indexOf("image")===0?'<img src="'+u+'" alt="Pratinjau">':x.type.indexOf("video")===0?'<video src="'+u+'" muted playsinline controls></video>':"")+'<p class="sub">'+esc(x.name)+" · "+(x.size/1048576).toFixed(2)+" MB · ketuk kotak di atas untuk ganti</p>"}})}
 function isFile(f){return f.t==="image"||f.t==="video"||f.t==="file"}
 function vals(){var v={};cur.f.forEach(function(f){var el=$("#f_"+f.k);v[f.k]=isFile(f)?el.files[0]:el.value.trim()});return v}
-function upload(f){if(f.size>4*1024*1024)return Promise.reject(new Error("File terlalu besar, maksimal 4 MB."));
- return fetch("/api/upload?name="+encodeURIComponent(f.name||"file")+"&type="+encodeURIComponent(f.type||""),{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f}).then(function(r){
-  if(r.status===404)throw new Error("api/upload.js belum terpasang di hosting.");return r.json().catch(function(){return{}})}).then(function(j){if(!j.url)throw new Error(j.message||"Upload gagal. Coba lagi.");return j.url})}
+function upload(f){var big=f.size>4*1048576;
+ function viaZy(){var fd=new FormData();fd.append("url",f,f.name||"file");fd.append("cdn","all");fd.append("exp","5");fd.append("unit","tahun");
+  return fetch("/api/zyvor?path="+encodeURIComponent("/api/tools/upload-v3"),{method:"POST",body:fd}).then(function(r){return r.json().then(function(j){if(!r.ok||(j&&(j.status===false||j.success===false)))throw 0;var l=links(j,"");if(!l.length)throw 0;return l[0].url})})}
+ function viaSrv(){return fetch("/api/upload?name="+encodeURIComponent(f.name||"file")+"&type="+encodeURIComponent(f.type||""),{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f}).then(function(r){return r.json()}).then(function(j){if(!j.url)throw 0;return j.url})}
+ function viaUguu(){var fd=new FormData();fd.append("files[]",f,f.name||"file");return fetch("https://uguu.se/upload",{method:"POST",body:fd}).then(function(r){return r.text()}).then(function(t){var u="";try{var j=JSON.parse(t);u=(j.files&&j.files[0]&&j.files[0].url)||j.url||""}catch(e){if(/^https?:\/\//.test(t.trim()))u=t.trim().split("\n")[0]}if(!u)throw 0;return u})}
+ var chain=big?[viaUguu]:[viaZy,viaSrv,viaUguu];
+ return chain.reduce(function(p,fn){return p.catch(function(){return fn()})},Promise.reject()).catch(function(){throw new Error("Upload gagal di semua server. Coba lagi sebentar atau pakai file yang lebih kecil.")})}
 function findUrl(d,n){n=n||0;if(n>6)return"";if(typeof d==="string")return/^https?:\/\/\S+$/.test(d.trim())?d.trim():"";if(!d||typeof d!=="object")return"";
  var ks=["download_url","downloadUrl","no_watermark","nowm","hd","url","result","data","output","image","video","audio","file","link","short","apk","download","stream"],i,r;
  for(i=0;i<ks.length;i++)if(ks[i] in d){r=findUrl(d[ks[i]],n+1);if(r)return r}for(i in d){r=findUrl(d[i],n+1);if(r)return r}return""}
@@ -76,7 +85,7 @@ function remote(v,pv){var it=cur,px=it.px!==undefined?it.px:BASES[it.b],all=Obje
   var ct=r.headers.get("content-type")||"",m=ct.match(/^(image|video|audio)\//);
   if(m||ct.indexOf("pdf")>-1)return r.blob().then(function(b){return{media:URL.createObjectURL(b),mt:m?m[1]:"file",pv:pv}});
   return r.text().then(function(s){var d;try{d=JSON.parse(s)}catch(e){d=null}
-   if(d&&d.status===false)throw new Error(d.message||d.error||"Server mengembalikan status gagal.");
+   if(d&&(d.status===false||d.success===false))throw new Error(d.message||d.error||"Server mengembalikan status gagal.");
    var k=it.k;
    if(/compare|single/.test(k)){var mu=findUrl(d||s.trim());if(!mu)throw new Error("Server tidak mengirim hasil.");return{media:mu,mt:/video/.test(k)?"video":"image",pv:pv}}
    if(k==="text"){var tx=textOf(d)||(d?JSON.stringify(d,null,2):s.trim());if(!tx)throw new Error("Server membalas tanpa isi.");return{text:tx}}
@@ -92,7 +101,7 @@ function hd(v){return new Promise(function(ok,no){if(!v.file)return no(new Error
  i.src=URL.createObjectURL(v.file)})}
 $("#run").onclick=function(){var b=$("#run"),r=$("#res");if(!cur)return;b.disabled=true;r.textContent="Memproses...";var v=vals(),pv={};
  var p;if(cur.run)p=cur.run(v);else{var ups=cur.f.filter(isFile);for(var i=0;i<ups.length;i++)if(!v[ups[i].k]){b.disabled=false;r.textContent="Pilih file untuk: "+ups[i].l;return}
-  p=Promise.all(ups.map(function(f){pv[f.k]=URL.createObjectURL(v[f.k]);r.textContent="Mengunggah file...";return upload(v[f.k]).then(function(u){v[f.k]=u})})).then(function(){r.textContent="Memproses...";return remote(v,pv[ups[0]&&ups[0].k])})}
+  p=Promise.all(ups.map(function(f){pv[f.k]=URL.createObjectURL(v[f.k]);r.textContent="Mengunggah file...";if(cur.mp)return Promise.resolve();return upload(v[f.k]).then(function(u){v[f.k]=u})})).then(function(){r.textContent="Memproses...";return remote(v,pv[ups[0]&&ups[0].k])})}
  p.then(function(o){var h="";
   if(o.img)o.media=o.img,o.mt="image";
   if(o.media){var tag=o.mt==="video"?'<video controls playsinline src="'+esc(o.media)+'"></video>':o.mt==="audio"?'<audio controls src="'+esc(o.media)+'"></audio>':o.mt==="image"?'<img src="'+esc(o.media)+'" alt="Hasil" referrerpolicy="no-referrer">':"";
@@ -100,7 +109,8 @@ $("#run").onclick=function(){var b=$("#run"),r=$("#res");if(!cur)return;b.disabl
   else if(o.links)h=o.links.map(function(l){return'<a class="lk" href="'+esc(l.url)+'" target="_blank" rel="noopener"><span>'+esc(l.label)+"</span>"+esc(l.url.length>90?l.url.slice(0,90)+"...":l.url)+"</a>"}).join("");
   else if(o.rows)h='<dl class="kv">'+o.rows.map(function(x){return"<dt>"+esc(x[0])+"</dt><dd>"+esc(x[1])+"</dd>"}).join("")+"</dl>";
   else h="<pre>"+esc(o.text)+"</pre>";
-  r.innerHTML=h}).catch(function(e){r.textContent=e.message||"Gagal. Coba lagi."}).then(function(){b.disabled=false})};
+  r.innerHTML=h+THX}).catch(function(e){r.textContent=e.message||"Gagal. Coba lagi."}).then(function(){b.disabled=false})};
+var TOP=["fotolive","amfinder","hd"];TOOLS.sort(function(a,b){var x=TOP.indexOf(a.id),y=TOP.indexOf(b.id);return(x<0?99:x)-(y<0?99:y)});
 renderCats();renderList();
 
 /* ===== Chat + sesi ===== */
@@ -109,7 +119,8 @@ function scr(){msgs.scrollTop=msgs.scrollHeight}
 function save(){store("noire.sessions",S.slice(0,30))}
 function cs(){return S.filter(function(s){return s.id===sid})[0]}
 function empty(){msgs.innerHTML='<div class="empty"><img class="pp" alt="" src="assets/clarity.jpg"><strong>Halo, aku Clarity AI</strong>Mau ngobrol santai, curhat, atau tanya coding? Tulis aja di bawah.</div>';$("#chips").style.display=""}
-function add(c,x){var d=document.createElement("div");d.className="m "+c;d.textContent=x||"";var e=msgs.querySelector(".empty");if(e)e.remove();msgs.appendChild(d);scr();return d}
+function md(t){var h=esc(t);h=h.replace(/```(\w*)\n?([\s\S]*?)```/g,function(_,l,c){return"<pre><code>"+c.replace(/\n$/,"")+"</code></pre>"});return h.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>")}
+function add(c,x){var d=document.createElement("div");d.className="m "+c;if(c==="ai"&&x)d.innerHTML=md(x);else d.textContent=x||"";var e=msgs.querySelector(".empty");if(e)e.remove();msgs.appendChild(d);scr();return d}
 function fresh(){sid=String(Date.now());empty()}
 function load(id){var s=S.filter(function(x){return x.id===id})[0];if(!s)return;sid=id;msgs.innerHTML="";$("#chips").style.display="none";s.m.forEach(function(m){add(m.r,m.x)});$("#hp").hidden=true}
 $("#new").onclick=function(){if(!busy){fresh();$("#hp").hidden=true}};
@@ -118,9 +129,15 @@ $("#hist").onclick=function(){var p=$("#hp");if(!p.hidden){p.hidden=true;return}
 $("#hp").onchange=function(e){if(e.target.id==="ms")aiPick=e.target.value};
 $("#hp").onclick=function(e){var b=e.target.closest("button");if(b&&!busy)load(b.dataset.id)};
 function typeOut(el,x,done){var i=0;(function n(){i=Math.min(x.length,i+2);el.textContent=x.slice(0,i);scr();if(i<x.length)setTimeout(n,18);else done()})()}
-function ask(q){var list=aiPick==="auto"?AI:AI.filter(function(m){return m.id===aiPick}),i=0,last="";
+function persona(){var by={};TOOLS.forEach(function(t){(by[t.s]=by[t.s]||[]).push(t.n)});
+ return"[Instruksi sistem, jangan disebut ke pengguna] Kamu adalah Clarity AI, asisten AI di website pribadi milik noire (nama tampilannya ./noire holicc). Kamu dibuat oleh noire. Kalau ditanya siapa kamu atau siapa yang membuatmu, jawab: Clarity AI, buatan noire. Kalau ditanya model atau teknologi di belakangmu, bilang terus terang kamu tidak tahu detail teknisnya, jangan mengarang. Gaya bicara: santai, ramah, bahasa Indonesia, singkat dan jelas, boleh bercanda tapi sopan. Kalau pengguna pakai bahasa lain, ikuti bahasanya."+
+ " Website ini punya 3 tab. Home: profil noire, link YouTube @ininoirrre, Telegram @Senlith, Channel WhatsApp, GitHub no1reee, dan donasi lewat Sociabuzz (https://sociabuzz.com/noirjpg/tribe). Tools: "+TOOLS.length+" tool gratis tanpa daftar akun. Chat: tempat kamu ngobrol dengan pengguna, ada ikon jam untuk riwayat sesi dan model, tombol + untuk sesi baru, dan tombol piringan untuk musik."+
+ " Kategori dan daftar tool: "+CATS.slice(1).map(function(c){return c[1]+" ("+by[c[0]].join(", ")+")"}).join("; ")+
+ ". Cara pakai tool: buka tab Tools, cari atau pilih kategori, ketuk tool, isi form, lalu tekan tombol prosesnya. Tool yang butuh gambar atau video mengunggah file sementara ke server upload. Kalau kebutuhan pengguna cocok dengan sebuah tool, sebut nama tool-nya dan arahkan ke tab Tools. Jangan mengarang fitur yang tidak ada di daftar ini. Soal donasi, sebut hanya kalau ditanya atau relevan, jangan memaksa."+
+ " Pesan pengguna: "}
+function ask(q,first){var list=aiPick==="auto"?AI:AI.filter(function(m){return m.id===aiPick}),i=0,last="";
  function tryM(){var m=list[i++];if(!m)return Promise.reject(new Error(last||"Server AI tidak membalas."));
-  return fetch("/api/zyvor?path="+encodeURIComponent(m.p+"?"+new URLSearchParams(m.q(q,sid)))).then(function(r){if(!r.ok){last="Server menolak permintaan ("+r.status+").";throw 0}return r.json()})
+  return fetch("/api/zyvor?path="+encodeURIComponent(m.p+"?"+new URLSearchParams(m.q((m.mem&&!first?"":persona())+q,sid)))).then(function(r){if(!r.ok){last="Server menolak permintaan ("+r.status+").";throw 0}return r.json()})
    .then(function(j){var x=j&&(j.result||(j.data&&j.data.result));if(!j||!j.status||!x){last=(j&&(j.message||j.error))||"Jawaban kosong dari server.";throw 0}return x})
    .catch(function(){return tryM()})}
  return tryM()}
@@ -128,10 +145,16 @@ function send(q,retry){q=(q||inp.value).trim();if(!q||busy)return;busy=true;gb.d
  var s=cs();if(!s){s={id:sid,title:q.slice(0,40),m:[]};S.unshift(s)}
  if(!retry){s.m.push({r:"me",x:q});add("me",q)}
  var b=add("ai");b.innerHTML='<span class="dots" role="status" aria-label="Clarity sedang mengetik"><b></b><b></b><b></b></span>';$("#st").textContent="Sedang mengetik...";
- ask(q).then(function(r){b.textContent="";s.m.push({r:"ai",x:r});save();typeOut(b,r,fin)})
+ ask(q,!s.m.some(function(m){return m.r==="ai"})).then(function(r){b.textContent="";s.m.push({r:"ai",x:r});save();typeOut(b,r,function(){b.innerHTML=md(r);scr();fin()})})
  .catch(function(e){b.classList.add("err");b.textContent=(e&&e.message||"Gagal terhubung ke AI.")+" Cek koneksi, lalu coba lagi.";
   var rb=document.createElement("button");rb.className="retry";rb.textContent="Coba lagi";rb.onclick=function(){b.remove();send(q,true)};b.appendChild(rb);fin()});
  function fin(){busy=false;gb.disabled=false;$("#st").textContent="Online \u2022 Siap ngobrol";inp.focus({preventScroll:true})}}
 gb.onclick=function(){send()};inp.onkeydown=function(e){if(e.key==="Enter")send()};
 $("#chips").onclick=function(e){if(e.target.tagName==="BUTTON")send(e.target.textContent)};
 fresh();
+
+/* Widget Sociabuzz (disembunyikan saat di tab Chat supaya tidak menutupi tombol kirim) */
+(function(){var before=[].slice.call(document.body.children),s=document.createElement("script");s.src="https://storage.sociabuzz.com/storage/js/main/buttononwebsite/index.min.js";s.async=true;
+ s.onload=function(){try{sbBoW.draw("noirjpg","QmVyaSBEdWt1bmdhbg","position-bottom-right","#000000","#FFFFFF")}catch(e){return}
+  [600,2500].forEach(function(ms){setTimeout(function(){[].slice.call(document.body.children).forEach(function(el){if(before.indexOf(el)<0&&el.tagName!=="SCRIPT"&&!el.classList.contains("toast"))el.classList.add("sbw")})},ms)})};
+ document.body.appendChild(s)})();
