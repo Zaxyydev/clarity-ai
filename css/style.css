@@ -125,3 +125,27 @@ body.inchat .sbw{display:none!important}
 .fld>span{display:block;margin-bottom:8px}
 .pvw img,.pvw video{display:block;max-width:100%;max-height:220px;border-radius:14px;margin-top:12px;border:1px solid var(--line)}
 .pvw .sub{margin:8px 0 0;overflow-wrap:anywhere}
+
+.row{padding-right:0}
+.disc-c[aria-pressed="true"] svg{animation:sp 3s linear infinite}
+.chips,.chips2{scrollbar-width:none}.chips::-webkit-scrollbar,.chips2::-webkit-scrollbar{display:none}
+.tile{gap:6px;min-height:118px}.tile .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);margin-bottom:4px;color:var(--c,var(--tx))}
+.tile[data-s="t"]{--c:#a78bfa}.tile[data-s="m"]{--c:#2dd4bf}.tile[data-s="d"]{--c:#60a5fa}.tile[data-s="k"]{--c:#f472b6}.tile[data-s="s"]{--c:#fbbf24}
+:root[data-theme="light"] .tile[data-s="t"]{--c:#6d4fe0}:root[data-theme="light"] .tile[data-s="m"]{--c:#0f9d8a}:root[data-theme="light"] .tile[data-s="d"]{--c:#2563eb}:root[data-theme="light"] .tile[data-s="k"]{--c:#db2777}:root[data-theme="light"] .tile[data-s="s"]{--c:#b7791f}
+.tile:hover{border-color:var(--mut)}
+.gh{grid-column:1/-1;margin:16px 0 2px;font:500 14px var(--sans);color:var(--tx)}.gh:first-child{margin-top:4px}.gh span{font:400 12px var(--mono);color:var(--mut);margin-left:6px}
+.pvw{text-align:center}.pvw img,.pvw video{margin-left:auto;margin-right:auto}
+.drop{margin:0 auto}
+.fld:focus-within .drop{outline:none}.fld:has(:focus-visible) .drop{outline:2px solid var(--blue);outline-offset:2px}
+@media (min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:900px){
+ main{max-width:1040px;padding:28px}
+ nav{order:-1;border-top:0;border-bottom:1px solid var(--line);justify-content:center;gap:6px}
+ nav button{flex:none;flex-direction:row;min-height:56px;padding:0 26px;font-size:15px;gap:8px}
+ #home.on{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+ #home .card{margin-bottom:0}#home .item,#home .foot{grid-column:1/-1}
+ .grid{grid-template-columns:repeat(4,1fr)}
+ #chat{max-width:780px;margin:0 auto;width:100%}
+ #tp{max-width:680px;margin:0 auto}
+ .toast{bottom:32px}
+}
